@@ -1,0 +1,13 @@
+'use client';
+import Link from 'next/link';
+import {useEffect,useState} from 'react';
+import {ArrowUpRight,Bookmark,CalendarDays,Globe2,Trash2,ArrowLeft,Search} from 'lucide-react';
+import {demoOpportunities} from '@/lib/demo-data';
+const logo='https://raw.githubusercontent.com/geniusa2009-stack/apex-frontend/main/assets/logo.jpg';
+export default function SavedPage(){
+ const [ids,setIds]=useState<string[]>([]);const [ready,setReady]=useState(false);
+ useEffect(()=>{try{const v=JSON.parse(localStorage.getItem('apex-discover-saved')||'[]');setIds(Array.isArray(v)?v:[])}catch{}setReady(true)},[]);
+ const items=demoOpportunities.filter(o=>ids.includes(o.id));
+ function remove(id:string){const next=ids.filter(x=>x!==id);setIds(next);try{localStorage.setItem('apex-discover-saved',JSON.stringify(next))}catch{}}
+ return <><header className="topbar"><div className="shell"><Link className="brand" href="/"><img className="brand-logo" src={logo} alt="APEX"/><span>APEX <i>DISCOVER</i></span></Link><nav className="navlinks"><Link href="/">Explore</Link><Link className="btn btn-nav" href="/admin">Admin</Link></nav></div></header><main className="saved-page"><div className="saved-shell"><Link href="/" className="crumb"><ArrowLeft size={14}/> Back to discovery</Link><div className="saved-heading"><div className="detail-section-label">YOUR PERSONAL SPACE</div><h1>Saved opportunities</h1><p>Keep the opportunities you want to come back to in one place.</p></div>{!ready?<div className="saved-empty">Loading your saved list…</div>:items.length===0?<div className="saved-empty"><div className="saved-empty-icon"><Bookmark size={26}/></div><h2>No saved opportunities yet</h2><p>When you find an opportunity you like, save it and it will appear here.</p><Link className="btn" href="/">Explore opportunities <ArrowUpRight size={16}/></Link></div>:<><div className="saved-toolbar"><b>{items.length} saved {items.length===1?'opportunity':'opportunities'}</b><Link href="/">Find more opportunities <Search size={15}/></Link></div><div className="saved-grid">{items.map(o=><article className="saved-card" key={o.id}><div className="saved-card-top"><span>{o.category}</span><button onClick={()=>remove(o.id)} aria-label={`Remove ${o.title} from saved`}><Trash2 size={16}/></button></div><h2>{o.title}</h2><p className="org">{o.organization}</p><p className="saved-summary">{o.summary}</p><div className="meta"><span><Globe2 size={14}/>{o.country}</span>{o.deadline&&<span><CalendarDays size={14}/>{o.deadline}</span>}</div><Link className="btn btn-outline saved-open" href={`/opportunity/${o.id}`}>View opportunity <ArrowUpRight size={15}/></Link></article>)}</div></>}</div></main></>;
+}
