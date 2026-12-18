@@ -396,3 +396,20 @@ body{background:#f8fafd;color:var(--apex-ink);-webkit-font-smoothing:antialiased
 @keyframes qvRise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:600px){.quick-view-modal{padding:28px 22px;border-radius:19px}.quick-view-actions{display:grid}.quick-view-actions .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.quick-view-backdrop,.quick-view-modal{animation:none}.quick-view-button{transition:none}}
+
+
+/* Three-way eligibility assessment */
+.eligibility-answer-card{display:grid;gap:13px;padding:16px 0;border-bottom:1px solid #edf1f6}
+.eligibility-answer-card .eligibility-item-copy{display:grid;gap:5px}
+.eligibility-answer-card .eligibility-item-copy b{font-size:13px;line-height:1.55;color:#213c5d}
+.eligibility-answer-card .eligibility-item-copy small{font-size:10px;color:#8492a5}
+.eligibility-answer-actions{display:flex;gap:7px;flex-wrap:wrap}
+.eligibility-answer-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #dfe7f0;background:#fff;color:#65778e;border-radius:7px;padding:8px 13px;font-size:11px;font-weight:800;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.eligibility-answer-actions button:hover{border-color:#9db7d4;background:#f5f8fc}
+.eligibility-answer-actions button.active.yes{background:#eaf7ef;border-color:#a8d9b9;color:#237345}
+.eligibility-answer-actions button.active.no{background:#fff0ef;border-color:#efb6b1;color:#b42318}
+.eligibility-answer-actions button.active.unsure{background:#fff7e8;border-color:#edcf91;color:#946313}
+.eligibility-result-not-eligible{background:#fff1f0;color:#b42318}
+.eligibility-result-incomplete{background:#fff8e9;color:#936513}
+.eligibility-result-eligible{background:#edf8f1;color:#267449}
+@media(max-width:520px){.eligibility-answer-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.eligibility-answer-actions button{padding:9px 5px;font-size:10px}}
