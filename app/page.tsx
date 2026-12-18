@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight, Search, Globe2, CalendarDays, GraduationCap, Sparkles,
   Bookmark, SlidersHorizontal, GitCompareArrows, ArrowRight, Check,
-  Clock3, Users, Heart, ChevronDown, X, ArrowDownWideNarrow
+  Clock3, Users, Heart, ChevronDown, X, ArrowDownWideNarrow, Eye, ExternalLink
 } from 'lucide-react';
 import { demoOpportunities } from '@/lib/demo-data';
 import DiscoverBot from '@/components/DiscoverBot';
@@ -28,6 +28,7 @@ export default function Home() {
   const [showSaved, setShowSaved] = useState(false);
   const [compare, setCompare] = useState<string[]>([]);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [previewItem, setPreviewItem] = useState<(typeof items)[number] | null>(null);
 
   useEffect(() => {
     try {
@@ -42,6 +43,14 @@ export default function Home() {
   }, []);
 
   const countries = useMemo(() => [...new Set(items.map(item => item.country))].sort(), [items]);
+
+  useEffect(() => {
+    if (!previewItem) return;
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') setPreviewItem(null); };
+    window.addEventListener('keydown', onKeyDown);
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKeyDown); document.body.style.overflow = ''; };
+  }, [previewItem]);
 
   function toggleSaved(id: string) {
     setSaved(old => {
@@ -180,7 +189,7 @@ export default function Home() {
                 <h3>{item.title}</h3><div className="org">{item.organization}</div>
                 <div className="card-facts"><span><Globe2 size={14}/>{item.country}</span>{item.age_min !== null && item.age_max !== null && <span><Users size={14}/>{item.age_min}–{item.age_max} yrs</span>}<span><Clock3 size={14}/>{item.deadline ? new Date(item.deadline + 'T00:00:00').toLocaleDateString() : 'Date not listed'}</span></div>
                 <p className="card-summary">{item.summary}</p>
-                <div className="card-foot"><button className={compare.includes(item.id) ? 'compare-button selected' : 'compare-button'} onClick={() => toggleCompare(item.id)} aria-pressed={compare.includes(item.id)} disabled={!compare.includes(item.id) && compare.length >= 3} title={compare.length >= 3 && !compare.includes(item.id) ? 'You can compare up to three opportunities' : 'Add to comparison'}><GitCompareArrows size={14}/>{compare.includes(item.id) ? 'Added' : compare.length >= 3 ? 'Limit reached' : 'Compare'}</button><Link className="card-link" href={'/opportunity/' + item.id}>Explore <ArrowUpRight size={16}/></Link></div>
+                <div className="card-foot"><button className="quick-view-button" onClick={() => setPreviewItem(item)}><Eye size={14}/> Quick view</button><button className={compare.includes(item.id) ? 'compare-button selected' : 'compare-button'} onClick={() => toggleCompare(item.id)} aria-pressed={compare.includes(item.id)} disabled={!compare.includes(item.id) && compare.length >= 3} title={compare.length >= 3 && !compare.includes(item.id) ? 'You can compare up to three opportunities' : 'Add to comparison'}><GitCompareArrows size={14}/>{compare.includes(item.id) ? 'Added' : compare.length >= 3 ? 'Limit reached' : 'Compare'}</button><Link className="card-link" href={'/opportunity/' + item.id}>Explore <ArrowUpRight size={16}/></Link></div>
               </div>
             </article>)}</div>
           }
@@ -194,6 +203,19 @@ export default function Home() {
       <section className="closing-cta"><div className="shell"><div><div className="eyebrow eyebrow-blue">YOUR NEXT CHAPTER IS OUT THERE</div><h2>Start with one discovery.</h2><p>The right opportunity can change what comes next.</p></div><a className="btn" href="#opportunities">Explore opportunities <ArrowUpRight size={17}/></a></div></section>
     </main>
     <footer className="footer"><div className="shell footer-inner"><b>APEX <span>DISCOVER</span></b><span>Independent opportunity discovery experience</span><span>Part of the APEX ecosystem ↗</span></div></footer>
+    {previewItem && <div className="quick-view-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setPreviewItem(null); }}>
+      <section className="quick-view-modal" role="dialog" aria-modal="true" aria-labelledby="quick-view-title">
+        <button className="quick-view-close" onClick={() => setPreviewItem(null)} aria-label="Close preview"><X size={19}/></button>
+        <div className="quick-view-kicker">{previewItem.category} <span/> QUICK PREVIEW</div>
+        <h2 id="quick-view-title">{previewItem.title}</h2>
+        <p className="quick-view-org">{previewItem.organization}</p>
+        <p className="quick-view-description">{previewItem.description}</p>
+        <div className="quick-view-facts"><span><Globe2 size={15}/>{previewItem.country}</span><span><Users size={15}/>{previewItem.age_min ?? '—'}–{previewItem.age_max ?? '—'} yrs</span><span><Clock3 size={15}/>{previewItem.deadline || 'Deadline not listed'}</span></div>
+        <div className="quick-view-funding">Funding: <b>{previewItem.funding}</b></div>
+        <div className="quick-view-actions"><button className="btn btn-outline" onClick={() => toggleSaved(previewItem.id)}><Bookmark size={15} fill={saved.includes(previewItem.id) ? 'currentColor' : 'none'}/>{saved.includes(previewItem.id) ? 'Saved' : 'Save opportunity'}</button><Link className="btn" href={'/opportunity/' + previewItem.id} onClick={() => setPreviewItem(null)}>Full details <ArrowUpRight size={16}/></Link></div>
+        <p className="quick-view-note">Preview information is illustrative. Confirm current eligibility and dates with the official provider.</p>
+      </section>
+    </div>}
     <DiscoverBot/>
   </>;
 }
