@@ -211,3 +211,5 @@ a,button{-webkit-tap-highlight-color:transparent}
  .grid-cards{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.save-card,.op-card,.btn{transition:none!important}}
+
+.admin-draft-dot{width:6px;height:6px;border-radius:50%;background:#d39a43;display:inline-block}
