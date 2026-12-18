@@ -9,9 +9,10 @@ import {
 } from 'lucide-react';
 import { demoOpportunities } from '@/lib/demo-data';
 import DiscoverBot from '@/components/DiscoverBot';
+import { APEX_LOGO } from '@/lib/apex-logo';
 
 const categories = ['All', 'Scholarship', 'Exchange', 'Competition', 'Internship', 'Volunteering', 'Course', 'Summer Program'];
-const logo = 'https://raw.githubusercontent.com/geniusa2009-stack/apex-frontend/main/assets/logo.jpg';
+const logo = APEX_LOGO;
 
 type SortMode = 'recommended' | 'deadline' | 'age-low' | 'title';
 
